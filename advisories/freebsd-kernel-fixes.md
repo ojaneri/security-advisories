@@ -1,93 +1,90 @@
-# FreeBSD kernel: hardening fixes and one authorization fix
+# FreeBSD: committed security and hardening fixes
 
-Fixes I reported to the FreeBSD project and submitted upstream. These are the
-ones handled **in the open** (public code review / pull request). Other FreeBSD
-findings are under private coordination with the Security Team and are not listed
-here until they are public.
+Security-relevant fixes I reported and landed in FreeBSD. All of these are
+**committed in the open** (FreeBSD Phabricator / git), so they are listed here.
+Other FreeBSD findings are still under private coordination with the Security
+Team and are not published until they are public.
 
-Three of the four are **hardening fixes**: under FreeBSD's security model they
-need a privilege (root / `kldload` / sysctl write) or control of a hardware
-device the attacker would not normally have, so they do not cross a trust
-boundary on their own. One (NFSv4.2 COPY/CLONE) is a real authorization bug.
+I've split them honestly: a few are genuine memory-safety fixes; most are
+hardening / defense-in-depth (they need root, `kldload`, a debug interface, or
+malicious hardware — under FreeBSD's model they don't cross a trust boundary on
+their own); and two are correctness fixes the maintainers consider harmless in
+practice.
 
-| # | Component | Type | Severity (CVSS 4.0) | Class | Fix |
-|---|-----------|------|---------------------|-------|-----|
-| F2 | ELF object linker | OOB access (CWE-125/787) | 7.0 High | Hardening (root/`kldload`) | [D60937](https://reviews.freebsd.org/D60937) — accepted |
-| F20 | NFSv4.2 server | Incorrect authorization (CWE-863) | 6.5 Medium | Security fix | [D60952](https://reviews.freebsd.org/D60952) — accepted |
-| F28 | axgbe driver | Improper access control (CWE-284/787) | 7.8 High | Hardening (root/sysctl) | [PR #2488](https://github.com/freebsd/freebsd-src/pull/2488) |
-| F29 | alc driver | OOB access (CWE-125/787) | 7.5 High | Hardening (malicious NIC) | [PR #2489](https://github.com/freebsd/freebsd-src/pull/2489) |
+## Genuine memory-safety fixes
 
----
+### su / login — heap over-read in the environment export filter
+`usr.bin/su/su.c`, `usr.bin/login/login.c` — CWE-125. `ok_to_export()` /
+`export()` read `s[n]` before `strncmp(s, *pp, n)` confirms `s` is `n` bytes long
+(`n` is the length of a blocked variable name). A PAM environment entry shorter
+than that name over-reads past its heap allocation. Fix: do the `strncmp()` first,
+so it stops at the NUL terminator.
+Commit `e1b5e1f9ddac`, [D61420](https://reviews.freebsd.org/D61420) (reviewed des, markj).
 
-## F2 — ELF object linker `sh_info` out-of-bounds access
+### cryptodev — key material left in freed kernel memory
+`sys/opencrypto/cryptodev.c` — CWE-226/459. `/dev/crypto` cipher and MAC keys are
+copied from userland and released with `free()`, leaving the key bytes in freed
+kernel memory. Fix: `zfree()` so the key is cleared on teardown and on the setup
+error path.
+Commit `edaa6ba7be86`, [D61324](https://reviews.freebsd.org/D61324) (reviewed markj).
 
-`sys/kern/link_elf_obj.c`. Loading a module via `kldload(2)` uses the ELF
-section header `sh_info` field as an index into the section header table at
-twelve sites (e.g. lines 422, 589-602, 861-866, 1172-1198) without checking it
-against `hdr->e_shnum`. A crafted `.ko` with `sh_info >= e_shnum` reads/writes
-past the section header array and panics the host.
+### bhyve — integer overflow in the gdb-stub qXfer parser
+`usr.sbin/bhyve/gdb.c` — CWE-190. `doff + dlen` overflows `unsigned int` when both
+are near `UINT_MAX`, taking the wrong branch and passing an unbounded length to
+`append_binary_data()`. Reachable through bhyve's gdb debug socket (`-G`). Fix:
+rewrite the comparison to avoid the addition.
+Commit `5ce0ab735526`, [D60847](https://reviews.freebsd.org/D60847) (reviewed markj).
 
-**Class:** hardening — reaching it requires `kldload`, which is root-only and
-already equivalent to full kernel control, so this is defense-in-depth, not a
-privilege boundary crossing.
+## Hardening / defense-in-depth (committed)
 
-**Fix:** validate `sh_info < e_shnum` before every use.
-Submitted as [reviews.freebsd.org/D60937](https://reviews.freebsd.org/D60937),
-accepted by kib. Runtime-confirmed (host panic, 2026-10-19).
+### ELF object linker — crafted `.ko` robustness series
+`sys/kern/link_elf.c`, `sys/kern/link_elf_obj.c`. A series of bounds checks so a
+malformed kernel object rejects cleanly (ENOEXEC) instead of reading/writing out
+of bounds during `kldload`. Requires root (`kldload`), so hardening, not a
+boundary crossing.
 
-## F20 — NFSv4.2 COPY/CLONE cross-export write permission bypass
+| Commit | Check |
+|--------|-------|
+| `8644c3bfe240` | relocation section `sh_info` bounds check ([D60937](https://reviews.freebsd.org/D60937)) |
+| `f0683276b433` | `e_shstrndx` bounds check |
+| `ad8f475be2c5` | `DT_HASH` offset bounds check |
+| `35d9a9b2fa47`, `4e2c2842e6f7` | symbol name offsets |
+| `4b1963dbb36f` | section name offsets |
+| `e0f08341a68e` | dynamic section tables |
+| `e4b9fec671b6` | section header validation |
+| `097f6d7a5733` | off-by-one in symbol string-table index |
+| `14d828a2ff6e` | guard `reltab`/`relatab` frees in unload (double-free) |
 
-`sys/fs/nfsserver/`. The destination write-permission check for COPY (line 6042)
-and CLONE (line 6271) is guarded by the **source** export's `-strictaccess` flag
-(`exp`) instead of the **destination** export's (`toexp`). When the source export
-is non-strict and the caller owns the source file, the destination permission
-check is skipped entirely, so an authenticated client can write to files on a
-strict-access export by routing through a non-strict one. COPY/CLONE also set
-`retfh == 2`, which skips the `NFSERR_XDEV` cross-filesystem check, enabling the
-cross-export path.
+### axgbe — bound the sysctl debug register writes
+`sys/dev/axgbe/xgbe-sysctl.c` — CWE-284/787. The register-R/W debug sysctls took an
+arbitrary offset; now bounded. Requires root sysctl write.
+Commit `5523a8ba6f61`, [D61339](https://reviews.freebsd.org/D61339).
 
-**Class:** real authorization bug (CWE-863) — an authenticated NFS client gains
-unauthorized write access.
+### Smaller hardening
+- `9b6ea599c955` — `rtprio*`: add Capsicum capability-mode checks.
+- `9ab2bf0f4296` — `inetd`: use `snprintf()` in `inetd_setproctitle()`.
+- `06abe08de45d` — `pam_exec`: fix the stderr close test, avoid a double close.
 
-**Fix:** evaluate `NFSVNO_EXSTRICTACCESS(toexp)` (destination export) for the
-destination check. Submitted as
-[reviews.freebsd.org/D60952](https://reviews.freebsd.org/D60952), accepted by markj.
+## Correctness fixes (committed; harmless in practice)
 
-## F28 — axgbe sysctl arbitrary hardware register read/write
+- **nfsserver COPY/CLONE** (`d5c2465af843`, [D60952](https://reviews.freebsd.org/D60952)) —
+  the destination write check tested the source export's `NFSVNO_EXSTRICTACCESS`
+  flag instead of the destination's. The maintainer (rmacklem) notes the flag is a
+  placeholder nobody enables, so the fix is "harmless and mostly meaningless" —
+  included for correctness, not as an exploitable bypass.
+- **bsnmp short ASN.1 IpAddress** (`b5e57452b62e`, [D60923](https://reviews.freebsd.org/D60923)) —
+  `asn_get_ipaddress_raw()` left `addr[len..3]` uninitialised; harmless for the
+  in-tree consumers (they zero the PDU first), fixed for out-of-tree users.
 
-`sys/dev/axgbe/xgbe-sysctl.c`. The `xgmac_register`, `xpcs_register`,
-`xprop_register` and `xi2c_register` sysctl nodes take a register offset and value
-and pass them straight to `bus_write_4()` / `bus_read_4()` / MDIO with no bounds
-check (and are `CTLFLAG_RWTUN`, enabled in production). Root/sysctl write can then
-read or write any offset in the mapped PCI BAR.
+## Still in review (accepted, not yet committed)
 
-**Class:** hardening — requires root sysctl-write; a defense-in-depth bound on a
-debug interface.
+- **alc** Rx return descriptor bounds check ([D61340](https://reviews.freebsd.org/D61340)) — hardening against a malicious NIC.
 
-**Fix:** bound the offset to the mapped register window in `get_val()`.
-Submitted as [PR #2488](https://github.com/freebsd/freebsd-src/pull/2488).
+## Disclosure / CVE
 
-## F29 — alc driver unvalidated RX descriptor index
-
-`sys/dev/alc/if_alc.c`. `alc_rxeof()` takes a 12-bit RX descriptor index
-(0-4095, via `RRD_RD_IDX`) from hardware DMA data and indexes `alc_rxdesc[]`,
-which has only `ALC_RX_RING_CNT` (256) entries (line 3662). The initial index
-from hardware is never checked against the ring size, so a malicious or
-compromised NIC can supply an index `>= 256` and reach out of bounds.
-
-**Class:** hardening — requires a malicious/compromised NIC; a defense-in-depth
-check against untrusted hardware.
-
-**Fix:** reject `rx_cons >= ALC_RX_RING_CNT` before the first array access.
-Submitted as [PR #2489](https://github.com/freebsd/freebsd-src/pull/2489).
-
-## Disclosure
-
-- **Vendor:** FreeBSD. F2 and F20 via public code review (Phabricator); F28 and
-  F29 via public pull requests. Other kernel findings are under private
-  coordination with secteam@freebsd.org and are not published here.
-- **CVE:** not pursued for the hardening fixes (no trust boundary crossed under
-  FreeBSD's model). F20 handled through FreeBSD's own process.
+All committed in the open via FreeBSD Phabricator; links above. No CVEs pursued —
+these are hardening / correctness, or were handled through FreeBSD's own process.
+Several are AMD-sponsored FreeBSD contributions.
 
 ## Credit
 
