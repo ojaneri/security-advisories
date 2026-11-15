@@ -17,7 +17,25 @@ tracking numbers, **not** CVE IDs, and are not used as public identifiers.
 | [easycwmp: SSRF in Download/Upload](advisories/easycwmp-ssrf.md) | easycwmp (TR-069 client) | SSRF (CWE-918) | Medium | [GitHub #56](https://github.com/pivasoftware/easycwmp/issues/56) | requested (CNA-LR) |
 | [libdca: OOB read in scale-factor parsing](advisories/libdca-scalefactor-oob-read.md) | libdca (VideoLAN DTS decoder) | OOB read (CWE-125) | Medium | [oss-security](https://www.openwall.com/lists/oss-security/2026/11/14/16) | requested (CNA-LR) |
 | [libdca: OOB read in the bitstream reader](advisories/libdca-bitstream-oob-read.md) | libdca (VideoLAN DTS decoder) | OOB read (CWE-125) | Medium | pending | requested (CNA-LR) |
-| [FreeBSD: committed security & hardening fixes](advisories/freebsd-kernel-fixes.md) | FreeBSD kernel / userland | Various (CWE-125/190/226/284/787) | Up to High | FreeBSD Phabricator (committed) | n/a (upstream process) |
+
+## FreeBSD (reported and fixed upstream)
+
+Committed in the open via FreeBSD Phabricator. No CVEs pursued — fixed through
+FreeBSD's own process; the hardening/correctness class is explained in
+[REFERENCE.md](REFERENCE.md).
+
+| Advisory | Component | Type | Class | Status |
+|----------|-----------|------|-------|--------|
+| [su/login heap over-read](advisories/freebsd-su-login-heap-over-read.md) | su / login | OOB read (CWE-125) | Security | Fixed |
+| [cryptodev key material not cleared](advisories/freebsd-cryptodev-key-not-cleared.md) | /dev/crypto | Info in freed memory (CWE-226) | Security | Fixed |
+| [bhyve qXfer integer overflow](advisories/freebsd-bhyve-qxfer-int-overflow.md) | bhyve gdb stub | Int overflow (CWE-190) | Security | Fixed |
+| [ELF sh_info OOB (host panic)](advisories/freebsd-elf-shinfo-oob.md) | kernel ELF linker | OOB R/W (CWE-125/787) | Hardening | Fixed |
+| [ELF DT_HASH OOB read](advisories/freebsd-elf-dthash-oob.md) | kernel ELF linker | OOB read (CWE-125) | Hardening | Fixed |
+| [ELF linker hardening series](advisories/freebsd-elf-linker-hardening-series.md) | kernel ELF linker | Bounds / double-free | Hardening | Fixed |
+| [axgbe sysctl register R/W](advisories/freebsd-axgbe-sysctl-regrw.md) | axgbe driver | Access control (CWE-284/787) | Hardening | Fixed |
+| [alc RX descriptor OOB](advisories/freebsd-alc-rx-desc-oob.md) | alc driver | OOB R/W (CWE-125/787) | Hardening | In review |
+| [nfsserver COPY/CLONE export check](advisories/freebsd-nfsserver-copy-clone-export.md) | NFSv4.2 server | Authorization (CWE-863) | Correctness | Fixed |
+| [bsnmp short ASN.1 IpAddress](advisories/freebsd-bsnmp-asn1-ipaddr-uninit.md) | bsnmp | Uninitialised (CWE-457) | Correctness | Fixed |
 
 ## Reference
 
