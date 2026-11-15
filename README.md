@@ -17,6 +17,12 @@ tracking numbers, **not** CVE IDs, and are not used as public identifiers.
 | [easycwmp: SSRF in Download/Upload](advisories/easycwmp-ssrf.md) | easycwmp (TR-069 client) | SSRF (CWE-918) | Medium | [GitHub #56](https://github.com/pivasoftware/easycwmp/issues/56) | requested (CNA-LR) |
 | [libdca: OOB read in scale-factor parsing](advisories/libdca-scalefactor-oob-read.md) | libdca (VideoLAN DTS decoder) | OOB read (CWE-125) | Medium | [oss-security](https://www.openwall.com/lists/oss-security/2026/11/14/16) | requested (CNA-LR) |
 | [libdca: OOB read in the bitstream reader](advisories/libdca-bitstream-oob-read.md) | libdca (VideoLAN DTS decoder) | OOB read (CWE-125) | Medium | pending | requested (CNA-LR) |
+| [FreeBSD kernel: hardening fixes + NFS authz fix](advisories/freebsd-kernel-fixes.md) | FreeBSD kernel | Various (CWE-863/284/125/787) | Up to High | FreeBSD Phabricator / PRs | n/a (upstream process) |
+
+## Reference
+
+[REFERENCE.md](REFERENCE.md) explains the severity bands, the CWE types used, the
+status terms (including "hardening fix"), and the CVE/CAN distinction.
 
 ## Format
 
