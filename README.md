@@ -13,6 +13,8 @@ tracking numbers, **not** CVE IDs, and are not used as public identifiers.
 
 | Advisory | Project | Type | Severity | Public disclosure | CVE |
 |----------|---------|------|----------|-------------------|-----|
+| [easycwmp: OS command injection via SetParameterValues](advisories/easycwmp-command-injection.md) | easycwmp (TR-069 client) | Command injection (CWE-78) | Critical | [GitHub #56](https://github.com/pivasoftware/easycwmp/issues/56) | requested (CNA-LR) |
+| [easycwmp: SSRF in Download/Upload](advisories/easycwmp-ssrf.md) | easycwmp (TR-069 client) | SSRF (CWE-918) | Medium | [GitHub #56](https://github.com/pivasoftware/easycwmp/issues/56) | requested (CNA-LR) |
 | [libdca: OOB read in scale-factor parsing](advisories/libdca-scalefactor-oob-read.md) | libdca (VideoLAN DTS decoder) | OOB read (CWE-125) | Medium | [oss-security](https://www.openwall.com/lists/oss-security/2026/11/14/16) | requested (CNA-LR) |
 | [libdca: OOB read in the bitstream reader](advisories/libdca-bitstream-oob-read.md) | libdca (VideoLAN DTS decoder) | OOB read (CWE-125) | Medium | pending | requested (CNA-LR) |
 

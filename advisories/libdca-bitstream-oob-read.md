@@ -6,7 +6,7 @@
 | **Component** | `libdca/bitstream.c`, `bitstream_fill_current()` |
 | **Affected** | All versions. Upstream is unmaintained (dropped from VLC 4.0). Audited at `code.videolan.org/videolan/libdca` HEAD `95c4bd8`. |
 | **Type** | CWE-125: Out-of-bounds Read |
-| **Severity** | Medium — CVSS 3.1 `AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:H` = 6.5 |
+| **Severity** | Medium — CVSS 3.1 `AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H` = 6.5 (DoS; the PoC demonstrates a crash) |
 | **Status** | Reported; public disclosure pending |
 
 ## Summary
