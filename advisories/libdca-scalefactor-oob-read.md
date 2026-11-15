@@ -97,4 +97,4 @@ state->scale_factor[j][k][0] = scale_table[scale_sum];
 
 ## Credit
 
-Found and reported by Osvaldo J. Filho.
+Found and reported by [Osvaldo Janeri Filho](https://www.linkedin.com/in/ojaneri).

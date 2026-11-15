@@ -19,3 +19,7 @@ tracking numbers, **not** CVE IDs, and are not used as public identifiers.
 ## Format
 
 New advisories follow [TEMPLATE.md](TEMPLATE.md).
+
+## Author
+
+[Osvaldo Janeri Filho](https://www.linkedin.com/in/ojaneri)

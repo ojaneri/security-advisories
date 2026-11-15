@@ -54,4 +54,4 @@ result. Crafted samples available on request; not published inline.>
 
 ## Credit
 
-Found and reported by Osvaldo J. Filho.
+Found and reported by [Osvaldo Janeri Filho](https://www.linkedin.com/in/ojaneri).

@@ -103,4 +103,4 @@ and have the frame/subframe parsers treat the overrun flag as a malformed frame.
 
 ## Credit
 
-Found and reported by Osvaldo J. Filho.
+Found and reported by [Osvaldo Janeri Filho](https://www.linkedin.com/in/ojaneri).
