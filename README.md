@@ -17,6 +17,7 @@ tracking numbers, **not** CVE IDs, and are not used as public identifiers.
 | [easycwmp: SSRF in Download/Upload](advisories/easycwmp-ssrf.md) | easycwmp (TR-069 client) | SSRF (CWE-918) | Medium | [GitHub #56](https://github.com/pivasoftware/easycwmp/issues/56) | requested (CNA-LR) |
 | [libdca: OOB read in scale-factor parsing](advisories/libdca-scalefactor-oob-read.md) | libdca (VideoLAN DTS decoder) | OOB read (CWE-125) | Medium | [oss-security](https://www.openwall.com/lists/oss-security/2026/11/14/16) | requested (CNA-LR) |
 | [libdca: OOB read in the bitstream reader](advisories/libdca-bitstream-oob-read.md) | libdca (VideoLAN DTS decoder) | OOB read (CWE-125) | Medium | pending | requested (CNA-LR) |
+| [libid3tag: integer overflow in string allocation](advisories/libid3tag-integer-overflow-string-alloc.md) | libid3tag (Tenacity ID3 parser) | Int overflow → heap overflow (CWE-190) | Medium | this advisory | requested (CNA-LR) |
 
 ## FreeBSD (reported and fixed upstream)
 
