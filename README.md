@@ -18,6 +18,19 @@ tracking numbers, **not** CVE IDs, and are not used as public identifiers.
 | [libdca: OOB read in scale-factor parsing](advisories/libdca-scalefactor-oob-read.md) | libdca (VideoLAN DTS decoder) | OOB read (CWE-125) | Medium | [oss-security](https://www.openwall.com/lists/oss-security/2026/11/14/16) | requested (CNA-LR) |
 | [libdca: OOB read in the bitstream reader](advisories/libdca-bitstream-oob-read.md) | libdca (VideoLAN DTS decoder) | OOB read (CWE-125) | Medium | pending | requested (CNA-LR) |
 | [libid3tag: integer overflow in string allocation](advisories/libid3tag-integer-overflow-string-alloc.md) | libid3tag (Tenacity ID3 parser) | Int overflow → heap overflow (CWE-190) | Medium | this advisory | requested (CNA-LR) |
+| [libcdio: integer overflows in ISO 9660 and UDF directory buffer allocation](advisories/libcdio-iso9660-udf-integer-overflow.md) | GNU libcdio (CD I/O library) | Int overflow → heap overflow (CWE-190) | High | this advisory | not yet requested |
+| [libmikmod: integer overflow in pattern allocation](advisories/libmikmod-pattern-alloc-integer-overflow.md) | libmikmod (module tracker library) | Int overflow → heap overflow (CWE-190) | High | this advisory | — |
+| [libspeexdsp: integer overflow in echo canceller init](advisories/libspeexdsp-echo-canceller-integer-overflow.md) | SpeexDSP (Xiph.org audio DSP) | Int overflow → heap overflow (CWE-190) | High | this advisory | — |
+| [dumb: integer overflow in sample data allocation](advisories/dumb-sample-alloc-integer-overflow.md) | dumb (IT/XM/S3M tracker library) | Int overflow → heap overflow (CWE-190) | High | this advisory | — |
+| [libkss: integer overflow in bank size calculation](advisories/libkss-bank-overflow-oob.md) | libkss (MSX/KSS music player) | Int overflow → heap overflow (CWE-190) | High | this advisory | — |
+| [HivelyTracker replay: integer overflow in PList allocation](advisories/libhvl-plist-alloc-integer-overflow.md) | HivelyTracker (AHX/HVL replay) | Int overflow → heap overflow (CWE-190) | High | this advisory | — |
+| [nosefart: OOB access in NSF bank switching](advisories/nosefart-bankswitch-oob.md) | nosefart (NES NSF player) | OOB R/W (CWE-787/125) | High | this advisory | — |
+| [libayemu: heap overflow in LHA5 decompressor via crafted VTX file](advisories/libayemu-vtx-lha5-heap-overflow.md) | libayemu (AY/YM chip emulator) | Heap overflow (CWE-122) | Medium | this advisory | — |
+| [adplug: integer overflows in LDS parser allocation](advisories/adplug-lds-parser-integer-overflow.md) | adplug (AdLib/OPL parser library) | Int overflow → heap overflow (CWE-190) | High | this advisory | — |
+| [libvgm: multiple memory safety vulnerabilities in VGM parser](advisories/libvgm-vgm-parser-multiple-overflows.md) | libvgm (VGM music player) | Int overflow + OOB (CWE-190/125) | High | this advisory | — |
+| [libass: integer overflows in rasterizer and bitmap allocation](advisories/libass-rasterizer-allocation-overflows.md) | libass (subtitle renderer) | Int overflow → heap overflow (CWE-190) | High | this advisory | — |
+| [WavPack: integer overflows in multichannel unpacking](advisories/libwavpack-unpack-integer-overflow.md) | WavPack (libwavpack audio codec) | Int overflow → heap overflow (CWE-190) | High | this advisory | — |
+| [libsidplayfp: heap overflow in SID tune loading](advisories/libsidplayfp-fillram-heap-overflow.md) | libsidplayfp (C64 SID player) | Int overflow → heap overflow (CWE-190) | High | this advisory | — |
 
 ## FreeBSD (reported and fixed upstream)
 
