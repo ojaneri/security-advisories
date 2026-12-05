@@ -72,7 +72,7 @@ calculation in `size_t` and returns `NULL` on overflow, replacing the raw
   [PR #67](https://codeberg.org/tenacityteam/libid3tag/pulls/67)
   (commit `7aa0aba7dc70c8f00bc1a921a3b485ca481d96bf`).
 - **Public:** this advisory.
-- **CVE:** requested via MITRE CNA-LR, pending assignment.
+- **CVE:** [CVE-2026-145361](https://www.cve.org/CVERecord?id=CVE-2026-145361) — assigned by VulnCheck CNA (Scott Moore, 2026-12-04).
 
 ## Timeline
 
@@ -81,6 +81,7 @@ calculation in `size_t` and returns `NULL` on overflow, replacing the raw
 - `2026-11-03` — CVE request filed with MITRE CNA-LR.
 - `2026-11-20` — fix merged in PR #67 (commit `7aa0aba`).
 - `2026-12-03` — public advisory.
+- `2026-12-04` — CVE-2026-145361 assigned by VulnCheck CNA.
 
 ## Credit
 
